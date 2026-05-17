@@ -1,0 +1,14 @@
+trello-environment.json
+.env
+
+# Relatórios gerados
+relatorio.json
+relatorio.html
+
+# Dependências
+node_modules/
+package-lock.json
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db

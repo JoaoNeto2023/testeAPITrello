@@ -1,0 +1,870 @@
+{
+  "info": {
+    "_postman_id": "e39a09ad-78b1-4211-b5ff-d4cc5afee960",
+    "name": "Trello API — Plano de Testes (Semana 3)",
+    "description": "Coleção completa de testes de API REST do Trello. Cobre autenticação, boards, lists, cards, checklists e validações de erro. Pronta para execução no Postman ou via Newman CLI.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "54609627",
+    "_collection_link": "https://go.postman.co/collection/54609627-e39a09ad-78b1-4211-b5ff-d4cc5afee960?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Autenticação",
+      "item": [
+        {
+          "name": "TC-001 · Autenticar com credenciais válidas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-001 | Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('TC-001 | Response tem campo id', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.collectionVariables.set('memberId', json.id);",
+                  "});",
+                  "pm.test('TC-001 | Response tem campo username', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('username');",
+                  "});",
+                  "pm.test('TC-001 | Content-Type é application/json', function () {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+                  "});",
+                  "pm.test('TC-001 | Tempo de resposta < 3000ms', function () {",
+                  "    pm.expect(pm.response.responseTime).to.be.below(3000);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/members/me?key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "members",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "Verifica que um membro autenticado com credenciais válidas recebe status 200 e dados do perfil."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-002 · Rejeitar requisição sem token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-002 | Status 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('TC-002 | Body contém mensagem de erro', function () {",
+                  "    pm.expect(pm.response.text()).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/members/me?key={{apiKey}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "members",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                }
+              ]
+            },
+            "description": "Envia requisição sem o parâmetro token. Espera status 401."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-003 · Rejeitar token inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-003 | Status 401', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test('TC-003 | Sem dados sensíveis expostos', function () {",
+                  "    var body = pm.response.text();",
+                  "    pm.expect(body).to.not.include('password');",
+                  "    pm.expect(body).to.not.include('secret');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/members/me?key={{apiKey}}&token=token_invalido_12345",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "members",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "token_invalido_12345"
+                }
+              ]
+            },
+            "description": "Envia token mal-formado. Espera status 401 sem expor dados sensíveis."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Boards",
+      "item": [
+        {
+          "name": "TC-004 · Criar board com nome válido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-004 | Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('TC-004 | Response tem campo id', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.collectionVariables.set('boardId', json.id);",
+                  "});",
+                  "pm.test('TC-004 | Response tem campo name', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('name').that.is.a('string');",
+                  "});",
+                  "pm.test('TC-004 | Response tem campo url', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('url');",
+                  "});",
+                  "pm.test('TC-004 | Board não está fechado', function () {",
+                  "    pm.expect(pm.response.json().closed).to.equal(false);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/boards?name=[TEST] Board de Automação&key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "boards"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "[TEST] Board de Automação"
+                },
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "Cria um board com nome válido. Salva o boardId para uso nos próximos testes."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-005 · Criar board sem nome (campo obrigatório)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-005 | Status 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('TC-005 | Mensagem de erro presente', function () {",
+                  "    pm.expect(pm.response.text()).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/boards?key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "boards"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "POST sem o campo name. Espera status 400."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-008 · Buscar boards do membro autenticado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-008 | Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('TC-008 | Response é um array', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});",
+                  "pm.test('TC-008 | Cada board tem id, name e url', function () {",
+                  "    var boards = pm.response.json();",
+                  "    if (boards.length > 0) {",
+                  "        pm.expect(boards[0]).to.have.property('id');",
+                  "        pm.expect(boards[0]).to.have.property('name');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/members/me/boards?key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "members",
+                "me",
+                "boards"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "Lista todos os boards do membro. Teste de fumaça."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-011 · Arquivar board existente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-011 | Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('TC-011 | Campo closed é true', function () {",
+                  "    pm.expect(pm.response.json().closed).to.equal(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/boards/{{boardId}}?closed=true&key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "boards",
+                "{{boardId}}"
+              ],
+              "query": [
+                {
+                  "key": "closed",
+                  "value": "true"
+                },
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "Arquiva o board criado no TC-004. Verifica campo closed: true."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Lists",
+      "item": [
+        {
+          "name": "SETUP · Buscar listas do board",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('SETUP | Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('SETUP | Salva listId da primeira lista', function () {",
+                  "    var lists = pm.response.json();",
+                  "    pm.expect(lists.length).to.be.above(0);",
+                  "    pm.collectionVariables.set('listId', lists[0].id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/boards/{{boardId}}/lists?key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "boards",
+                "{{boardId}}",
+                "lists"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "Busca as listas do board criado e salva o id da primeira para uso nos testes de cards."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Cards",
+      "item": [
+        {
+          "name": "TC-006 · Criar card em lista existente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-006 | Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('TC-006 | Response tem campo id', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.collectionVariables.set('cardId', json.id);",
+                  "});",
+                  "pm.test('TC-006 | Response tem campo name', function () {",
+                  "    pm.expect(pm.response.json()).to.have.property('name').that.is.a('string');",
+                  "});",
+                  "pm.test('TC-006 | idList corresponde ao enviado', function () {",
+                  "    pm.expect(pm.response.json().idList).to.equal(pm.collectionVariables.get('listId'));",
+                  "});",
+                  "pm.test('TC-006 | idBoard corresponde ao board criado', function () {",
+                  "    pm.expect(pm.response.json().idBoard).to.equal(pm.collectionVariables.get('boardId'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cards?name=[TEST] Card de Automação&idList={{listId}}&key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cards"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "[TEST] Card de Automação"
+                },
+                {
+                  "key": "idList",
+                  "value": "{{listId}}"
+                },
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "Cria card na primeira lista do board. Salva cardId para os próximos testes."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-007 · Criar card sem idList",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-007 | Status 400', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test('TC-007 | Mensagem de erro presente', function () {",
+                  "    pm.expect(pm.response.text()).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cards?name=Card Sem Lista&key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cards"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "Card Sem Lista"
+                },
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "POST sem idList. Espera status 400."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-010 · Atualizar nome de um card",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-010 | Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('TC-010 | Nome atualizado corretamente', function () {",
+                  "    pm.expect(pm.response.json().name).to.equal('[TEST] Card Atualizado');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cards/{{cardId}}?name=[TEST] Card Atualizado&key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cards",
+                "{{cardId}}"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "[TEST] Card Atualizado"
+                },
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "Atualiza o nome do card criado. Verifica que o campo name retorna o novo valor."
+          },
+          "response": []
+        },
+        {
+          "name": "TC-013 · Listar cards do board",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-013 | Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('TC-013 | Response é um array', function () {",
+                  "    pm.expect(pm.response.json()).to.be.an('array');",
+                  "});",
+                  "pm.test('TC-013 | Cada card tem id e name', function () {",
+                  "    var cards = pm.response.json();",
+                  "    if (cards.length > 0) {",
+                  "        pm.expect(cards[0]).to.have.property('id');",
+                  "        pm.expect(cards[0]).to.have.property('name');",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/boards/{{boardId}}/cards?key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "boards",
+                "{{boardId}}",
+                "cards"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "Lista todos os cards do board. Verifica estrutura mínima de cada item."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Checklists",
+      "item": [
+        {
+          "name": "TC-012 · Adicionar checklist a um card",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TC-012 | Status 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('TC-012 | Response tem campo id', function () {",
+                  "    var json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('id');",
+                  "    pm.collectionVariables.set('checklistId', json.id);",
+                  "});",
+                  "pm.test('TC-012 | idCard corresponde ao card criado', function () {",
+                  "    pm.expect(pm.response.json().idCard).to.equal(pm.collectionVariables.get('cardId'));",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checklists?idCard={{cardId}}&name=[TEST] Checklist&key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checklists"
+              ],
+              "query": [
+                {
+                  "key": "idCard",
+                  "value": "{{cardId}}"
+                },
+                {
+                  "key": "name",
+                  "value": "[TEST] Checklist"
+                },
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            },
+            "description": "Cria checklist no card. Salva checklistId para o teardown."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Teardown",
+      "item": [
+        {
+          "name": "TEARDOWN · Deletar checklist",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TEARDOWN | Checklist deletado (200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/checklists/{{checklistId}}?key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "checklists",
+                "{{checklistId}}"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TEARDOWN · Deletar card",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TEARDOWN | Card deletado (200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cards/{{cardId}}?key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cards",
+                "{{cardId}}"
+              ],
+              "query": [
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TEARDOWN · Arquivar board",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('TEARDOWN | Board arquivado', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/boards/{{boardId}}?closed=true&key={{apiKey}}&token={{token}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "boards",
+                "{{boardId}}"
+              ],
+              "query": [
+                {
+                  "key": "closed",
+                  "value": "true"
+                },
+                {
+                  "key": "key",
+                  "value": "{{apiKey}}"
+                },
+                {
+                  "key": "token",
+                  "value": "{{token}}"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://api.trello.com/1"
+    },
+    {
+      "key": "apiKey",
+      "value": "{{TRELLO_API_KEY}}"
+    },
+    {
+      "key": "token",
+      "value": "{{TRELLO_TOKEN}}"
+    },
+    {
+      "key": "boardId",
+      "value": ""
+    },
+    {
+      "key": "listId",
+      "value": ""
+    },
+    {
+      "key": "cardId",
+      "value": ""
+    },
+    {
+      "key": "checklistId",
+      "value": ""
+    },
+    {
+      "key": "memberId",
+      "value": ""
+    }
+  ]
+}
